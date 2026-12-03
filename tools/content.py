@@ -918,3 +918,8 @@ S.update({
                     "自动发送未成功。请通过邮件发送，或复制到微信 / WhatsApp。"),
     "form.privacy": ("Your details are only used to answer your request.", "Vos informations servent uniquement à répondre à votre demande.", "您的信息仅用于回复本次咨询。"),
 })
+
+
+S.update({
+    "tm.camila.who": ("Management · Partner events agency, United Kingdom", "Direction · Agence événementielle partenaire, Royaume-Uni", "管理层 · 英国合作活动机构"),
+})
