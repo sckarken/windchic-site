@@ -13,7 +13,7 @@
   $$('a[data-lang]').forEach(a => a.addEventListener('click', () => {
     try { localStorage.setItem(LANG_KEY, a.dataset.lang); } catch (_) {}
   }));
-  if (document.body.classList.contains('page-index') && pageLang === 'en') {
+  if (pageLang === 'en') {
     let saved = null;
     try { saved = localStorage.getItem(LANG_KEY); } catch (_) {}
     const nav = (navigator.language || '').toLowerCase();
@@ -21,7 +21,8 @@
     let done = false; try { done = !!sessionStorage.getItem('windchic-redirected'); } catch (_) {}
     if (want && want !== 'en' && !done) {
       try { sessionStorage.setItem('windchic-redirected', '1'); } catch (_) {}
-      location.replace(want + '/');
+      const file = location.pathname.split('/').pop();
+      location.replace(want + '/' + (file && file !== 'index.html' ? file : '') + location.hash);
       return;
     }
   }
@@ -88,114 +89,70 @@
     }, { passive: true });
   }
 
-  /* Hero carousel */
-  const slides = $$('.hero-slide');
-  if (slides.length > 1) {
-    let i = 0, timer = null;
-    const count = $('.hero-count b'), bar = $('.hero-progress i');
-    const show = n => {
-      i = (n + slides.length) % slides.length;
-      slides.forEach((s, k) => {
-        s.classList.toggle('is-active', k === i);
-        const img = $('img', s);
-        if (k === i && img.loading === 'lazy') img.loading = 'eager';
-      });
-      if (count) count.textContent = String(i + 1).padStart(2, '0');
-      if (bar) { bar.classList.remove('run'); void bar.offsetWidth; if (!reduced) bar.classList.add('run'); }
-    };
-    const start = () => { clearInterval(timer); if (!reduced && !document.hidden) timer = setInterval(() => show(i + 1), 7000); };
-    $('.hero-next')?.addEventListener('click', () => { show(i + 1); start(); });
-    $('.hero-prev')?.addEventListener('click', () => { show(i - 1); start(); });
-    document.addEventListener('visibilitychange', start);
-    show(0); start();
-  }
-
   /* Clipboard helper */
-  const copy = async (text, statusEl, msgs) => {
+  const i18nEl = $('#site-i18n');
+  const L = i18nEl ? JSON.parse(i18nEl.textContent) : {};
+  const msgs = { ok: L['form.copied'] || 'Copied.', fail: L['form.copyfail'] || 'Copy manually.' };
+  const copy = async (text, statusEl) => {
     try { await navigator.clipboard.writeText(text); if (statusEl) statusEl.textContent = msgs.ok; }
     catch (_) { if (statusEl) statusEl.textContent = msgs.fail; }
   };
+  $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy, b.parentElement.querySelector('.status'))));
 
-  /* Contact form: 3 steps, builds a brief for email / WeChat / WhatsApp */
-  const form = $('#brief-form');
-  const i18nEl = $('#form-i18n');
-  const L = i18nEl ? JSON.parse(i18nEl.textContent) : {};
-  const msgs = { ok: L['form.copied'] || 'Copied.', fail: L['form.copyfail'] || 'Copy manually.' };
-  $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy, b.parentElement.querySelector('.status'), msgs)));
+  /* WeChat dialog (QR code + copy ID) */
+  const wx = $('#wx-dialog');
+  if (wx && typeof wx.showModal === 'function') {
+    $$('[data-wx-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closeWidget(); wx.showModal(); }));
+    $$('[data-wx-close]', wx).forEach(b => b.addEventListener('click', () => wx.close()));
+    wx.addEventListener('click', e => { if (e.target === wx) wx.close(); });
+  }
 
-  if (form) {
-    const steps = $$('.form-step', form), progress = $('.form-progress');
-    let step = 1;
-    const go = n => {
-      step = n;
-      steps.forEach(s => s.classList.toggle('is-active', Number(s.dataset.step) === n));
-      if (progress) progress.textContent = `0${n} / 03`;
-      $('input, select, textarea', steps[n - 1])?.focus({ preventScroll: true });
-      form.closest('.form-card').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    };
-    const valid = n => {
-      for (const el of $$('[required]', steps[n - 1])) {
-        const bad = !el.value.trim() || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value));
-        el.setAttribute('aria-invalid', String(bad));
-        if (bad) { el.setCustomValidity(L['form.required'] || ''); el.reportValidity(); el.setCustomValidity(''); el.focus(); return false; }
-      }
-      return true;
-    };
-    $$('[data-next]', form).forEach(b => b.addEventListener('click', () => valid(step) && go(Math.min(3, step + 1))));
-    $$('[data-back]', form).forEach(b => b.addEventListener('click', () => go(Math.max(1, step - 1))));
-    $$('input, select, textarea', form).forEach(el => el.addEventListener('input', () => el.removeAttribute('aria-invalid')));
+  /* Floating contact widget */
+  const cw = $('[data-widget]'), cwBtn = cw && $('.cw-toggle', cw), cwPanel = cw && $('.cw-panel', cw);
+  function closeWidget() { if (cwBtn) { cwBtn.setAttribute('aria-expanded', 'false'); cwPanel.hidden = true; } }
+  cwBtn?.addEventListener('click', () => {
+    const open = cwBtn.getAttribute('aria-expanded') !== 'true';
+    cwBtn.setAttribute('aria-expanded', String(open)); cwPanel.hidden = !open;
+  });
+  document.addEventListener('click', e => { if (cw && !cw.contains(e.target)) closeWidget(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeWidget(); });
 
-    // Preselect a service from ?service=<id>
-    const pre = new URLSearchParams(location.search).get('service');
-    if (pre) { const cb = $(`input[data-service="${CSS.escape(pre)}"]`, form); if (cb) cb.checked = true; }
-
+  /* Five-field request form */
+  $$('[data-lead-form]').forEach(form => {
+    const wrap = form.parentElement, res = $('.lf-result', wrap);
+    form.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
     form.addEventListener('submit', e => {
       e.preventDefault();
-      if (!valid(3)) return;
-      const f = new FormData(form), ns = L['form.notset'] || '—';
-      const v = k => (f.get(k) || '').toString().trim() || ns;
-      const services = f.getAll('services').join(', ') || ns;
-      const lines = [
-        'WINDCHIC',
-        '',
-        `${L['form.type']}: ${v('type')}`,
-        `${L['form.services']}: ${services}`,
-        `${L['form.location']}: ${v('location')}`,
-        `${L['form.date']}: ${v('date')}`,
-        `${L['form.guests']}: ${v('guests')}`,
-        `${L['form.budget']}: ${v('budget')}`,
-        `${L['form.desc']}: ${v('description')}`,
-        '',
-        `${L['form.name']}: ${v('name')}`,
-        `${L['form.company']}: ${v('company')}`,
-        `${L['form.mail']}: ${v('email')}`,
-        `${L['form.messenger']}: ${v('messenger')}`,
-      ];
-      const text = lines.join('\n');
-      $('#brief-output').textContent = text;
-      $('#send-email').href = 'mailto:info@windchic.com?subject=' + encodeURIComponent(L['form.subject'] || 'WINDCHIC') + '&body=' + encodeURIComponent(text);
-      $('#copy-brief').onclick = () => copy(text, $('#copy-status'), msgs);
-      form.hidden = true;
-      const res = $('#form-result'), title = $('#result-title'), info = $('#result-text');
-      res.hidden = false;
-      res.focus();
-      if (f.get('_honey')) return;  // bot
-      const payload = Object.fromEntries([...f.entries()].filter(([k]) => k !== 'services' && k !== '_honey'));
-      payload.services = services;
-      payload.page_language = document.documentElement.lang;
-      payload._subject = (L['form.subject'] || 'WINDCHIC') + ' · ' + v('name');
-      payload._replyto = v('email');
-      payload._template = 'table';
-      payload._captcha = 'false';
+      for (const el of $$('[required]', form)) {
+        if (!el.value.trim()) {
+          el.setAttribute('aria-invalid', 'true');
+          el.setCustomValidity(L['form.required'] || ''); el.reportValidity(); el.setCustomValidity(''); el.focus();
+          return;
+        }
+      }
+      const f = new FormData(form), v = k => (f.get(k) || '').toString().trim();
+      const text = ['WINDCHIC', '',
+        `${L['lf.name']}: ${v('name')}`, `${L['lf.contact']}: ${v('contact')}`,
+        `${L['lf.show']}: ${v('show') || '-'}`, `${L['lf.surface']}: ${v('surface') || '-'}`,
+        `${L['lf.msg']}: ${v('message') || '-'}`].join('\n');
+      $('[data-result-brief]', res).textContent = text;
+      $('[data-result-mail]', res).href = 'mailto:info@windchic.com?subject=' + encodeURIComponent(L['form.subject'] || 'WINDCHIC') + '&body=' + encodeURIComponent(text);
+      $('[data-result-copy]', res).onclick = () => copy(text, $('.status', res));
+      form.hidden = true; res.hidden = false; res.focus();
+      if (v('_honey')) return;
+      const isMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('contact'));
+      const payload = { name: v('name'), contact: v('contact'), show: v('show'), surface_m2: v('surface'), message: v('message'),
+        page: location.pathname, page_language: document.documentElement.lang,
+        _subject: (L['form.subject'] || 'WINDCHIC') + ' · ' + v('name'), _template: 'table', _captcha: 'false' };
+      if (isMail) payload._replyto = v('contact');
+      const title = $('[data-result-title]', res), info = $('[data-result-text]', res);
       fetch('https://formsubmit.co/ajax/info@windchic.com', {
-        method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify(payload)
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload)
       }).then(r => r.json()).then(d => {
         if (String(d.success) !== 'true') throw new Error(d.message || 'failed');
         title.textContent = L['form.sent']; info.textContent = L['form.sent.d'];
-      }).catch(() => {
-        title.textContent = L['form.ready']; info.textContent = L['form.failed'];
-      });
+        $('.form-nav', res).hidden = true; $('[data-result-brief]', res).hidden = true;
+      }).catch(() => { title.textContent = L['form.ready']; info.textContent = L['form.failed']; });
     });
-  }
+  });
 })();

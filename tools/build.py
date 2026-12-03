@@ -24,7 +24,7 @@ SITE = "https://windchic.com"
 GOATCOUNTER = None
 ANALYTICS_TAG = (f'\n<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
                  if GOATCOUNTER else "")
-VERSION = "7.0"
+VERSION = "7.1"
 PHONE = "+33782654082"
 PHONE_H = "+33 7 82 65 40 82"
 EMAIL = "info@windchic.com"
@@ -173,7 +173,7 @@ def head(p, title_key, desc_key):
 def lang_switch(p, cls=""):
     labels = {"en": ("EN", "English"), "fr": ("FR", "Français"), "zh": ("中文", "中文")}
     items = []
-    for l in LANGS:
+    for l in ("zh", "en", "fr"):
         short, full = labels[l]
         cur = ' aria-current="true"' if l == p.lang else ""
         items.append(f'<a href="{p.href(p.slug, l)}" hreflang="{"zh-Hans" if l == "zh" else l}" '
@@ -181,13 +181,26 @@ def lang_switch(p, cls=""):
     return f'<nav class="lang {cls}" aria-label="{p.e("nav.lang")}">{"".join(items)}</nav>'
 
 
+NAV = [  # (page slug, anchor, label key): four entries, contact lives in the CTA
+    ("services", "", "nav.services"),
+    ("index", "#method", "nav.method"),
+    ("projects", "", "nav.projects"),
+    ("about", "", "nav.about"),
+]
+
+
+def nav_links(p):
+    out = []
+    for s, anchor, k in NAV:
+        href = (anchor if s == p.slug else p.href(s) + anchor) if anchor else p.href(s)
+        cur = ' aria-current="page"' if s == p.slug and not anchor else ""
+        out.append(f'<a href="{href}"{cur}>{p.t(k)}</a>')
+    return "".join(out)
+
+
 def header(p, overlay=True):
-    links = "".join(
-        f'<a href="{p.href(s)}"{" aria-current=\"page\"" if s == p.slug else ""}>{p.t(k)}</a>'
-        for s, k in PAGES[1:])
-    mlinks = "".join(
-        f'<a href="{p.href(s)}"{" aria-current=\"page\"" if s == p.slug else ""}>{p.t(k)}</a>'
-        for s, k in PAGES)
+    links = nav_links(p)
+    mlinks = f'<a href="{p.href("index")}">{p.t("nav.home")}</a>' + links
     return f"""<body class="page-{p.slug} lang-{p.lang}">
 <a class="skip" href="#main">{p.t("nav.skip")}</a>
 <header class="site-header{' is-overlay' if overlay else ''}" data-header>
@@ -198,7 +211,7 @@ def header(p, overlay=True):
     <nav class="main-nav" aria-label="Main">{links}</nav>
     <div class="header-actions">
       {lang_switch(p)}
-      <a class="btn btn-gold btn-sm header-cta" href="{p.href('contact')}">{p.t("nav.quote")}</a>
+      <a class="btn btn-gold btn-sm header-cta" href="{p.href('contact')}#form">{p.t("nav.quote")}</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"
         data-open-label="{p.e('nav.menu')}" data-close-label="{p.e('nav.close')}" aria-label="{p.e('nav.menu')}"><span></span><span></span></button>
     </div>
@@ -207,7 +220,7 @@ def header(p, overlay=True):
 <div class="mobile-menu" id="mobile-menu" hidden>
   <nav class="menu-links" aria-label="Mobile">{mlinks}</nav>
   {lang_switch(p, 'lang-lg')}
-  <a class="btn btn-gold" href="{p.href('contact')}">{p.t("nav.quote")}</a>
+  <a class="btn btn-gold" href="{p.href('contact')}#form">{p.t("nav.quote")}</a>
 </div>
 <main id="main">"""
 
@@ -281,11 +294,25 @@ WECHAT_SVG = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12.5 5C6.7 
 
 
 def float_btn(p, wa_svg):
-    if p.lang == "zh":
-        return (f'<a class="wa-float wx-float" href="{p.href("contact")}#wechat" aria-label="{p.e("wx.label")}" '
-                f'title="{p.e("wx.label")}">{WECHAT_SVG}</a>')
-    return (f'<a class="wa-float" href="{wa_link(p)}" target="_blank" rel="noopener" aria-label="{p.e("wa.label")}" '
-            f'title="{p.e("wa.label")}">{wa_svg}</a>')
+    """Floating contact bubble: opens WhatsApp or the WeChat dialog from any page."""
+    return f"""<div class="contact-widget" data-widget>
+  <div class="cw-panel" id="cw-panel" hidden>
+    <a class="cw-item" href="{wa_link(p)}" target="_blank" rel="noopener">{wa_svg}<span>WhatsApp</span></a>
+    <a class="cw-item" href="{p.href('contact')}#wechat" data-wx-open>{WECHAT_SVG}<span>WeChat</span></a>
+  </div>
+  <button class="cw-toggle" type="button" aria-expanded="false" aria-controls="cw-panel" aria-label="{p.e('widget.label')}" title="{p.e('widget.label')}">{WECHAT_SVG if p.lang == "zh" else wa_svg}</button>
+</div>
+<dialog class="wx-dialog" id="wx-dialog" aria-labelledby="wx-title">
+  <button class="wx-close" type="button" data-wx-close aria-label="{p.e('wx.close')}">×</button>
+  <p class="eyebrow">WeChat · 微信</p>
+  <h2 id="wx-title" class="display">{p.t('wx.title')}</h2>
+  <p class="small">{p.t('wx.text')}</p>
+  <img src="{p.pre}assets/img/wechat-qr.webp" alt="{p.e('contact.wechat.alt')}" width="220" height="220" loading="lazy">
+  <p class="wechat-id">{WECHAT}</p>
+  <button class="btn btn-gold" type="button" data-copy="{WECHAT}">{p.t('wx.copy')}</button>
+  <p class="small status" role="status" aria-live="polite"></p>
+</dialog>
+<script type="application/json" id="site-i18n">{json.dumps({k: p.t(k) for k in ("form.copied", "form.copyfail", "form.required", "form.subject", "form.sending", "form.sent", "form.sent.d", "form.failed", "form.ready", "lf.name", "lf.contact", "lf.show", "lf.surface", "lf.msg")}, ensure_ascii=False)}</script>"""
 
 
 def subhero(p, prefix, image, pos="center"):
@@ -300,21 +327,49 @@ def subhero(p, prefix, image, pos="center"):
 </section>"""
 
 
+def lead_form(p, fid):
+    """Five-field request form. Sends through FormSubmit, with email / copy as fallback."""
+    opt = f' <small>({p.t("lf.optional")})</small>'
+    return f"""<div class="lead-wrap" id="{fid}">
+  <form class="lead-form" novalidate data-lead-form>
+    <div class="lf-grid">
+      <label>{p.t('lf.name')}<input name="name" required autocomplete="organization"></label>
+      <label>{p.t('lf.contact')}<input name="contact" required autocomplete="email" inputmode="email"></label>
+      <label>{p.t('lf.show')}{opt}<input name="show" placeholder="{p.e('lf.show.ph')}"></label>
+      <label>{p.t('lf.surface')}{opt}<input name="surface" inputmode="numeric" placeholder="{p.e('lf.surface.ph')}"></label>
+      <label class="lf-full">{p.t('lf.msg')}{opt}<textarea name="message" rows="3" placeholder="{p.e('lf.msg.ph')}"></textarea></label>
+    </div>
+    <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+    <button class="btn btn-gold" type="submit">{p.t('lf.submit')} <span aria-hidden="true">→</span></button>
+    <p class="small form-privacy">{p.t('form.privacy')}</p>
+  </form>
+  <div class="lf-result" hidden tabindex="-1">
+    <h3 data-result-title>{p.t('form.sending')}</h3>
+    <p data-result-text></p>
+    <pre data-result-brief></pre>
+    <div class="form-nav"><a class="btn btn-gold" data-result-mail href="#">{p.t('form.send')}</a><button class="btn btn-line" type="button" data-result-copy>{p.t('form.copy')}</button></div>
+    <p class="small status" role="status" aria-live="polite"></p>
+  </div>
+</div>"""
+
+
 def cta_secondary(p):
     wa = f'<a class="btn btn-ghost" href="{wa_link(p)}" target="_blank" rel="noopener">WhatsApp</a>'
-    wx = f'<a class="btn btn-ghost" href="{p.href("contact")}#wechat">{p.t("cta.wechat")}</a>'
+    wx = f'<a class="btn btn-ghost" href="{p.href("contact")}#wechat" data-wx-open>{p.t("cta.wechat")}</a>'
     return wx + "\n      " + wa if p.lang == "zh" else wa + "\n      " + wx
 
 
 def cta_band(p):
+    """Closing block of every page: a short promise and the five-field form."""
     return f"""<section class="cta-band">
-  <div class="wrap cta-inner reveal">
-    <h2 class="display">{p.t("cta.title")}</h2>
-    <p class="lead">{p.t("cta.lead")}</p>
-    <div class="btn-row">
-      <a class="btn btn-gold" href="{p.href('contact')}">{p.t("nav.quote")} <span aria-hidden="true">→</span></a>
-      {cta_secondary(p)}
+  <div class="wrap cta-split">
+    <div class="reveal">
+      <p class="eyebrow">{p.t("lf.eyebrow")}</p>
+      <h2 class="display">{p.t("lf.title")}</h2>
+      <p class="lead">{p.t("lf.lead")}</p>
+      <div class="btn-row">{cta_secondary(p)}</div>
     </div>
+    <div class="form-card reveal">{lead_form(p, "form")}</div>
   </div>
 </section>"""
 
@@ -346,48 +401,62 @@ def testimonials_block(p, cls=""):
 </section>"""
 
 
+VENUES = [  # (name, sub) shown as greyscale wordmarks until official logo files are supplied
+    ("Paris Nord Villepinte", "VIPARIS"),
+    ("Paris Expo Porte de Versailles", "VIPARIS"),
+    ("Eurexpo Lyon", "GL EVENTS"),
+    ("Fira Barcelona", "BARCELONA"),
+    ("IFEMA Madrid", "MADRID"),
+    ("Parc des Expositions", "MONTPELLIER"),
+]
+
+ICONS = {
+    "key": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+    "lang": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.8 3.3 3 6 6 7.5M11 5c-.8 3.6-3.3 6.6-7 8.5M13 21l4-10 4 10M14.5 17.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "pin": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+}
+
+
 def page_index(p):
-    """Five blocks: promise, what we do, proof, how it works, contact."""
-    slides = [("hero-paris", "home.hero.alt1", "50% 55%", "62% 50%"),
-              ("hero-celebration", "home.hero.alt2", "50% 40%", "50% 40%"),
-              ("hero-barcelona", "home.hero.alt3", "55% 50%", "68% 50%")]
-    slide_html = "".join(
-        f'<div class="hero-slide{" is-active" if i == 0 else ""}" style="--pos:{pd};--pos-m:{pm}">'
-        f'<img src="{p.img(n)}" alt="{p.e(a)}" {"fetchpriority=high" if i == 0 else "loading=lazy decoding=async"}></div>'
-        for i, (n, a, pd, pm) in enumerate(slides))
+    """Promise, reassurance, what we do, proof, method, testimonials, form."""
     do_cards = "".join(
         f'<a class="do-card reveal" href="{p.href("services")}#{sid}">'
         f'<div class="do-media">{picture(p, img, None, "")}</div>'
         f'<span class="svc-num">{i:02d}</span><h3>{p.t(k + ".t")}</h3><p>{p.t(k + ".d")}</p>'
         f'<span class="do-arrow" aria-hidden="true">→</span></a>'
         for i, (sid, k, img) in enumerate(HOME_DO, 1))
-    steps = "".join(
-        f'<li class="step-item reveal"><span class="step-num">0{i}</span><h3>{p.t(f"home.s{i}.t")}</h3><p>{p.t(f"home.s{i}.d")}</p></li>'
-        for i in (1, 2, 3))
     stats = "".join(
         f'<div><strong data-count="{p.t(f"home.case.s{i}")}">{p.t(f"home.case.s{i}")}</strong><span>{p.t(f"home.case.s{i}l")}</span></div>' for i in (1, 2, 3))
+    venues = "".join(f'<li><strong>{html.escape(n)}</strong><small>{s}</small></li>' for n, s in VENUES)
+    guarantees = "".join(
+        f'<li class="g-item reveal">{ICONS[ic]}<div><h3>{p.t(f"g{i}.t")}</h3><p>{p.t(f"g{i}.d")}</p></div></li>'
+        for i, ic in ((1, "key"), (2, "lang"), (3, "pin")))
+    method = "".join(
+        f'<li class="m-card reveal"><span class="m-step">0{i} · {p.t(f"method.m{i}.k")}</span><h3>{p.t(f"method.m{i}.t")}</h3>'
+        f'<ul class="checks">{"".join(f"<li>{x}</li>" for x in p.lst(f"method.m{i}.l"))}</ul></li>'
+        for i in (1, 2, 3))
     swipe = f'<p class="swipe-hint" aria-hidden="true">{p.t("home.swipe")} <span>→</span></p>'
     return f"""
-<section class="hero" aria-roledescription="carousel">
-  <div class="hero-slides" data-slides>{slide_html}</div>
+<section class="hero hero-single">
+  <div class="hero-slides"><div class="hero-slide is-active" style="--pos:60% 38%;--pos-m:64% 40%">
+    <img src="{p.img('glamcamp-team')}" alt="{p.e('home.hero.alt')}" fetchpriority="high"></div></div>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-content">
     <p class="eyebrow eyebrow-line">{p.t("home.hero.eyebrow")}</p>
     <h1 class="display hero-title">{p.t("home.hero.title")}</h1>
     <p class="lead hero-lead">{p.t("home.hero.lead")}</p>
     <div class="btn-row">
-      <a class="btn btn-gold" href="{p.href('contact')}">{p.t("nav.quote")} <span aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href="{p.href('contact')}#wechat">{p.t("home.hero.cta2")}</a>
+      <a class="btn btn-gold" href="#form">{p.t("nav.quote")} <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="{p.href('contact')}#wechat" data-wx-open>{WECHAT_SVG}{p.t("home.hero.cta2")}</a>
     </div>
   </div>
-  <div class="wrap hero-bar">
-    <div class="hero-controls">
-      <button type="button" class="hero-prev" aria-label="{p.e('home.hero.prev')}">←</button>
-      <span class="hero-count" aria-live="polite"><b>01</b> / 03</span>
-      <button type="button" class="hero-next" aria-label="{p.e('home.hero.next')}">→</button>
-      <span class="hero-progress" aria-hidden="true"><i></i></span>
-    </div>
-    <a class="hero-scroll" href="#what">{p.t("home.hero.scroll")} <span aria-hidden="true">↓</span></a>
+</section>
+
+<section class="assurance">
+  <div class="wrap">
+    <p class="eyebrow venues-title">{p.t("venues.title")}</p>
+    <ul class="venues">{venues}</ul>
+    <ul class="guarantees">{guarantees}</ul>
   </div>
 </section>
 
@@ -398,6 +467,14 @@ def page_index(p):
       <a class="link-arrow" href="{p.href('services')}">{p.t("home.services.all")} <span aria-hidden="true">→</span></a>
     </div>
     <div class="do-grid swipe">{do_cards}</div>
+    {swipe}
+  </div>
+</section>
+
+<section class="section section-sand method" id="method">
+  <div class="wrap">
+    <div class="section-head reveal"><div><p class="eyebrow">{p.t("method.eyebrow")}</p><h2 class="display">{p.t("method.title")}</h2></div></div>
+    <ol class="m-grid swipe">{method}</ol>
     {swipe}
   </div>
 </section>
@@ -414,15 +491,6 @@ def page_index(p):
 </section>
 {testimonials_block(p)}
 {partners_block(p)}
-
-<section class="section section-sand">
-  <div class="wrap">
-    <div class="section-head reveal"><div><p class="eyebrow">{p.t("process.eyebrow")}</p><h2 class="display">{p.t("process.title")}</h2></div></div>
-    <ol class="steps steps-3 swipe">{steps}</ol>
-    {swipe}
-  </div>
-</section>
-
 {cta_band(p)}
 """
 
@@ -579,8 +647,7 @@ def page_projects(p):
       <h2 class="display">{p.t('gc.title')}</h2>
       <p class="lead">{p.t('gc.sub')}</p>
     </div>
-    <div class="case-gallery gallery-feature swipe">
-      <figure class="img-reveal g-main">{picture(p, 'glamcamp-team', 'gc.alt1', '', '62% 40%')}</figure>
+    <div class="case-gallery gallery-grid swipe">
       <figure class="img-reveal">{picture(p, 'glamcamp-tent-front', 'gc.alt2', '', '50% 60%')}</figure>
       <figure class="img-reveal">{picture(p, 'glamcamp-tent-side', 'gc.alt3', '', '50% 60%')}</figure>
     </div>
@@ -695,16 +762,6 @@ def page_journal(p):
 
 
 def page_contact(p):
-    types = "".join(f"<option>{html.escape(x)}</option>" for x in p.lst("form.type.o"))
-    guests = "".join(f"<option>{html.escape(x)}</option>" for x in p.lst("form.guests.o"))
-    budget = "".join(f'<option{" value=\"\"" if i == 0 else ""}>{html.escape(x)}</option>' for i, x in enumerate(p.lst("form.budget.o")))
-    svc_checks = "".join(
-        f'<label class="chip-check"><input type="checkbox" name="services" value="{p.e(k + ".t")}" data-service="{sid}"><span>{p.t(k + ".t")}</span></label>'
-        for sid, k, _ in SERVICES)
-    i18n = json.dumps({k: p.t(k) for k in ("form.copied", "form.copyfail", "form.required", "form.subject", "form.notset",
-                                           "form.type", "form.services", "form.location", "form.desc", "form.date",
-                                           "form.guests", "form.budget", "form.name", "form.company", "form.mail",
-                                           "form.messenger", "form.step", "form.sending", "form.sent", "form.sent.d", "form.failed", "form.ready")}, ensure_ascii=False)
     return f"""{subhero(p, 'contact.hero', 'contact-hero', '50% 45%')}
 <section class="section">
   <div class="wrap contact-grid">
@@ -726,55 +783,10 @@ def page_contact(p):
       </div>
     </div>
     <div class="form-card reveal">
-      <div class="form-top"><p class="eyebrow">{p.t('form.eyebrow')}</p><p class="form-progress" aria-live="polite">01 / 03</p></div>
-      <h2 class="display">{p.t('form.title')}</h2>
-      <p class="small">{p.t('form.note')}</p>
-      <form id="brief-form" novalidate>
-        <fieldset class="form-step is-active" data-step="1">
-          <legend>{p.t('form.s1')}</legend>
-          <label for="f-type">{p.t('form.type')}</label>
-          <select id="f-type" name="type" required><option value="">{p.t('form.type.ph')}</option>{types}</select>
-          <p class="label">{p.t('form.services')}</p>
-          <div class="chip-checks">{svc_checks}</div>
-          <label for="f-location">{p.t('form.location')}</label>
-          <input id="f-location" name="location" required placeholder="{p.e('form.location.ph')}" autocomplete="address-level2">
-          <div class="form-nav"><button class="btn btn-dark" type="button" data-next>{p.t('form.next')} <span aria-hidden="true">→</span></button></div>
-        </fieldset>
-        <fieldset class="form-step" data-step="2">
-          <legend>{p.t('form.s2')}</legend>
-          <label for="f-date">{p.t('form.date')}</label>
-          <input id="f-date" name="date" type="date">
-          <label for="f-guests">{p.t('form.guests')}</label>
-          <select id="f-guests" name="guests">{guests}</select>
-          <label for="f-budget">{p.t('form.budget')}</label>
-          <select id="f-budget" name="budget">{budget}</select>
-          <label for="f-desc">{p.t('form.desc')}</label>
-          <textarea id="f-desc" name="description" rows="4" placeholder="{p.e('form.desc.ph')}"></textarea>
-          <div class="form-nav"><button class="btn btn-line" type="button" data-back>← {p.t('form.back')}</button><button class="btn btn-dark" type="button" data-next>{p.t('form.next')} <span aria-hidden="true">→</span></button></div>
-        </fieldset>
-        <fieldset class="form-step" data-step="3">
-          <legend>{p.t('form.s3')}</legend>
-          <label for="f-name">{p.t('form.name')}</label>
-          <input id="f-name" name="name" required autocomplete="name">
-          <label for="f-company">{p.t('form.company')}</label>
-          <input id="f-company" name="company" autocomplete="organization">
-          <label for="f-email">{p.t('form.mail')}</label>
-          <input id="f-email" name="email" type="email" required autocomplete="email" placeholder="name@company.com">
-          <label for="f-msg">{p.t('form.messenger')}</label>
-          <input id="f-msg" name="messenger" placeholder="{p.e('form.messenger.ph')}">
-          <div class="form-nav"><button class="btn btn-line" type="button" data-back>← {p.t('form.back')}</button><button class="btn btn-gold" type="submit">{p.t('form.submit')} <span aria-hidden="true">→</span></button></div>
-          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-          <p class="small form-privacy">{p.t('form.privacy')}</p>
-        </fieldset>
-      </form>
-      <div class="form-result" id="form-result" hidden tabindex="-1">
-        <h3 id="result-title">{p.t('form.sending')}</h3>
-        <p id="result-text"></p>
-        <pre id="brief-output"></pre>
-        <div class="form-nav"><a class="btn btn-gold" id="send-email" href="#">{p.t('form.send')}</a><button class="btn btn-line" type="button" id="copy-brief">{p.t('form.copy')}</button></div>
-        <p class="small status" id="copy-status" role="status" aria-live="polite"></p>
-      </div>
-      <script type="application/json" id="form-i18n">{i18n}</script>
+      <p class="eyebrow">{p.t('lf.eyebrow')}</p>
+      <h2 class="display">{p.t('lf.title')}</h2>
+      <p class="small">{p.t('lf.lead')}</p>
+      {lead_form(p, "form")}
     </div>
   </div>
 </section>"""
