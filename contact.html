@@ -17,11 +17,10 @@
 <meta property="og:url" content="https://windchic.com/contact.html">
 <meta property="og:image" content="https://windchic.com/assets/img/segovia-kiosks.webp">
 <link rel="icon" href="assets/logos/windchic-mark.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"></noscript>
-<link rel="stylesheet" href="assets/css/site.css?v=6.9">
-<script defer src="assets/js/site.js?v=6.9"></script>
+<link rel="preload" href="assets/fonts/DMSans-normal-latin-5.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=7.0">
+<link rel="stylesheet" href="assets/css/site.css?v=7.0">
+<script defer src="assets/js/site.js?v=7.0"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://windchic.com/#org", "name": "WINDCHIC", "url": "https://windchic.com/", "logo": "https://windchic.com/assets/logos/windchic-mark.png", "image": "https://windchic.com/assets/img/segovia-kiosks.webp", "description": "WINDCHIC is an event production and coordination company in Europe for Chinese and international clients: trade shows, business delegations, corporate events, event staff, design, catering, entertainment, audiovisual and China–Europe sourcing, with one Chinese-speaking contact and an operations team on the ground.", "slogan": "Event production & coordination in Europe", "email": "info@windchic.com", "telephone": "+33782654082", "areaServed": [{"@type": "Country", "name": "France"}, {"@type": "Country", "name": "Spain"}, {"@type": "Country", "name": "Italy"}, {"@type": "Country", "name": "United Kingdom"}, {"@type": "Place", "name": "Europe"}], "knowsLanguage": ["zh", "fr", "en", "es", "de"], "knowsAbout": ["Exhibitions & Events", "Specialist Equipment", "Business Concierge", "China & Europe Sourcing", "Event staff", "Event design & graphics", "Catering, wherever you are", "Wedding brunch & celebrations", "Team building & group activities", "Event entertainment", "Artistic production & shows", "Audiovisual: lighting, sound & video"], "founder": [{"@type": "Person", "name": "Wenjing", "jobTitle": "Co-founder, Chinese-speaking project lead"}, {"@type": "Person", "name": "Théo", "jobTitle": "Co-founder, operations lead in Europe"}], "contactPoint": [{"@type": "ContactPoint", "contactType": "customer service", "email": "info@windchic.com", "telephone": "+33782654082", "availableLanguage": ["Chinese", "French", "English", "Spanish", "German"]}], "identifier": [{"@type": "PropertyValue", "propertyID": "WeChat", "value": "Contact-Windchic"}]}, {"@type": "WebSite", "@id": "https://windchic.com/#site", "url": "https://windchic.com/", "name": "WINDCHIC", "publisher": {"@id": "https://windchic.com/#org"}, "inLanguage": ["en", "fr", "zh-Hans"]}, {"@type": "ContactPage", "@id": "https://windchic.com/contact.html#page", "url": "https://windchic.com/contact.html", "name": "Contact · WINDCHIC", "description": "Tell us about your event in Europe. WhatsApp, WeChat, phone or email answer within 24 hours.", "inLanguage": "en", "isPartOf": {"@id": "https://windchic.com/#site"}, "about": {"@id": "https://windchic.com/#org"}}]}</script>
 </head><body class="page-contact lang-en">
 <a class="skip" href="#main">Skip to content</a>
@@ -110,16 +109,18 @@
           <label for="f-msg">WeChat / WhatsApp (optional)</label>
           <input id="f-msg" name="messenger" placeholder="ID or phone number">
           <div class="form-nav"><button class="btn btn-line" type="button" data-back>← Back</button><button class="btn btn-gold" type="submit">Prepare my message <span aria-hidden="true">→</span></button></div>
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+          <p class="small form-privacy">Your details are only used to answer your request.</p>
         </fieldset>
       </form>
       <div class="form-result" id="form-result" hidden tabindex="-1">
-        <h3>Your request is ready.</h3>
-        <p>Send it by email in one click, or copy it into WeChat or WhatsApp.</p>
+        <h3 id="result-title">Sending your request…</h3>
+        <p id="result-text"></p>
         <pre id="brief-output"></pre>
         <div class="form-nav"><a class="btn btn-gold" id="send-email" href="#">Send by email</a><button class="btn btn-line" type="button" id="copy-brief">Copy text</button></div>
         <p class="small status" id="copy-status" role="status" aria-live="polite"></p>
       </div>
-      <script type="application/json" id="form-i18n">{"form.copied": "Copied.", "form.copyfail": "Please select and copy the text manually.", "form.required": "Please fill in this field.", "form.subject": "Event request WINDCHIC", "form.notset": "Not specified", "form.type": "Type of event", "form.services": "Services you are interested in", "form.location": "City or country", "form.desc": "Tell us more", "form.date": "Event date (optional)", "form.guests": "Number of guests", "form.budget": "Indicative budget (optional)", "form.name": "Your name", "form.company": "Company (optional)", "form.mail": "Email", "form.messenger": "WeChat / WhatsApp (optional)", "form.step": "Step"}</script>
+      <script type="application/json" id="form-i18n">{"form.copied": "Copied.", "form.copyfail": "Please select and copy the text manually.", "form.required": "Please fill in this field.", "form.subject": "Event request WINDCHIC", "form.notset": "Not specified", "form.type": "Type of event", "form.services": "Services you are interested in", "form.location": "City or country", "form.desc": "Tell us more", "form.date": "Event date (optional)", "form.guests": "Number of guests", "form.budget": "Indicative budget (optional)", "form.name": "Your name", "form.company": "Company (optional)", "form.mail": "Email", "form.messenger": "WeChat / WhatsApp (optional)", "form.step": "Step", "form.sending": "Sending your request…", "form.sent": "Thank you, your request has been sent.", "form.sent.d": "We will reply within 24 hours, in your language. You can also write to us directly on WhatsApp or WeChat.", "form.failed": "The automatic sending did not work. Please send your request by email or copy it into WeChat or WhatsApp.", "form.ready": "Your request is ready."}</script>
     </div>
   </div>
 </section></main>

@@ -176,9 +176,26 @@
       $('#send-email').href = 'mailto:info@windchic.com?subject=' + encodeURIComponent(L['form.subject'] || 'WINDCHIC') + '&body=' + encodeURIComponent(text);
       $('#copy-brief').onclick = () => copy(text, $('#copy-status'), msgs);
       form.hidden = true;
-      const res = $('#form-result');
+      const res = $('#form-result'), title = $('#result-title'), info = $('#result-text');
       res.hidden = false;
       res.focus();
+      if (f.get('_honey')) return;  // bot
+      const payload = Object.fromEntries([...f.entries()].filter(([k]) => k !== 'services' && k !== '_honey'));
+      payload.services = services;
+      payload.page_language = document.documentElement.lang;
+      payload._subject = (L['form.subject'] || 'WINDCHIC') + ' · ' + v('name');
+      payload._replyto = v('email');
+      payload._template = 'table';
+      payload._captcha = 'false';
+      fetch('https://formsubmit.co/ajax/info@windchic.com', {
+        method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify(payload)
+      }).then(r => r.json()).then(d => {
+        if (String(d.success) !== 'true') throw new Error(d.message || 'failed');
+        title.textContent = L['form.sent']; info.textContent = L['form.sent.d'];
+      }).catch(() => {
+        title.textContent = L['form.ready']; info.textContent = L['form.failed'];
+      });
     });
   }
 })();

@@ -19,7 +19,12 @@ from content import FAQ, LANGS, S, STORIES, t as _t  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://windchic.com"
-VERSION = "6.9"
+# Privacy-friendly analytics (no cookies). Set to e.g. "windchic" once the
+# GoatCounter account https://windchic.goatcounter.com exists.
+GOATCOUNTER = None
+ANALYTICS_TAG = (f'\n<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
+                 if GOATCOUNTER else "")
+VERSION = "7.0"
 PHONE = "+33782654082"
 PHONE_H = "+33 7 82 65 40 82"
 EMAIL = "info@windchic.com"
@@ -135,7 +140,6 @@ def head(p, title_key, desc_key):
     alts = "".join(
         f'<link rel="alternate" hreflang="{"zh-Hans" if l == "zh" else l}" href="{p.url(p.slug, l)}">'
         for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{p.url(p.slug, "en")}">'
-    fonts = "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600"
     html_lang = {"en": "en", "fr": "fr", "zh": "zh-Hans"}[p.lang]
     og_locale = {"en": "en_GB", "fr": "fr_FR", "zh": "zh_CN"}[p.lang]
     # Baidu, 360 and Sogou still read meta keywords; Google ignores them.
@@ -159,9 +163,8 @@ def head(p, title_key, desc_key):
 <meta property="og:url" content="{p.url(p.slug)}">
 <meta property="og:image" content="{SITE}/assets/img/segovia-kiosks.webp">
 <link rel="icon" href="{p.pre}assets/logos/windchic-mark.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap"></noscript>
+<link rel="preload" href="{p.pre}assets/fonts/DMSans-normal-latin-5.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{p.pre}assets/fonts/fonts.css?v={VERSION}">{ANALYTICS_TAG}
 <link rel="stylesheet" href="{p.pre}assets/css/site.css?v={VERSION}">
 <script defer src="{p.pre}assets/js/site.js?v={VERSION}"></script>
 </head>"""
@@ -326,6 +329,23 @@ HOME_DO = [  # (services anchor, copy key, image) — the four practices shown o
 ]
 
 
+def testimonials_block(p, cls=""):
+    """Two real testimonials. The Chinese original of Camila's message is shown on every language."""
+    q = ("«\u00a0", "\u00a0»") if p.lang == "fr" else ("“", "”")
+
+    def card(key, original=None):
+        orig = (f'<p class="tm-orig" lang="zh-Hans"><span>{p.t("tm.original")}</span> {original}</p>'
+                if original and p.lang != "zh" else "")
+        return (f'<figure class="tm reveal"><blockquote><p>{q[0]}{p.t(key + ".q")}{q[1]}</p></blockquote>{orig}'
+                f'<figcaption><strong>{p.t(key + ".who")}</strong><span>{p.t(key + ".ctx")}</span></figcaption></figure>')
+    return f"""<section class="section testimonials {cls}">
+  <div class="wrap">
+    <div class="section-head reveal"><div><p class="eyebrow">{p.t("tm.eyebrow")}</p><h2 class="display">{p.t("tm.title")}</h2></div></div>
+    <div class="tm-grid">{card("tm.camila", "最后做的非常好。你能想明白真的很厉害。")}{card("tm.juliane")}</div>
+  </div>
+</section>"""
+
+
 def page_index(p):
     """Five blocks: promise, what we do, proof, how it works, contact."""
     slides = [("hero-paris", "home.hero.alt1", "50% 55%", "62% 50%"),
@@ -392,6 +412,7 @@ def page_index(p):
     <a class="link-arrow" href="{p.href('projects')}#segovia">{p.t("home.case.cta")} <span aria-hidden="true">→</span></a>
   </div>
 </section>
+{testimonials_block(p)}
 {partners_block(p)}
 
 <section class="section section-sand">
@@ -610,6 +631,7 @@ def page_projects(p):
     <p class="small kkd-credit">{p.t('sc.caption')} · {p.t('kkd.credit')}</p>
   </div>
 </section>
+{testimonials_block(p, 'tm-dark')}
 <section class="section section-sand">
   <div class="wrap">
     <div class="section-head reveal"><div><p class="eyebrow">{p.t('projects.more.eyebrow')}</p><h2 class="display">{p.t('projects.more.title')}</h2></div></div>
@@ -682,7 +704,7 @@ def page_contact(p):
     i18n = json.dumps({k: p.t(k) for k in ("form.copied", "form.copyfail", "form.required", "form.subject", "form.notset",
                                            "form.type", "form.services", "form.location", "form.desc", "form.date",
                                            "form.guests", "form.budget", "form.name", "form.company", "form.mail",
-                                           "form.messenger", "form.step")}, ensure_ascii=False)
+                                           "form.messenger", "form.step", "form.sending", "form.sent", "form.sent.d", "form.failed", "form.ready")}, ensure_ascii=False)
     return f"""{subhero(p, 'contact.hero', 'contact-hero', '50% 45%')}
 <section class="section">
   <div class="wrap contact-grid">
@@ -741,11 +763,13 @@ def page_contact(p):
           <label for="f-msg">{p.t('form.messenger')}</label>
           <input id="f-msg" name="messenger" placeholder="{p.e('form.messenger.ph')}">
           <div class="form-nav"><button class="btn btn-line" type="button" data-back>← {p.t('form.back')}</button><button class="btn btn-gold" type="submit">{p.t('form.submit')} <span aria-hidden="true">→</span></button></div>
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+          <p class="small form-privacy">{p.t('form.privacy')}</p>
         </fieldset>
       </form>
       <div class="form-result" id="form-result" hidden tabindex="-1">
-        <h3>{p.t('form.ready')}</h3>
-        <p>{p.t('form.ready.d')}</p>
+        <h3 id="result-title">{p.t('form.sending')}</h3>
+        <p id="result-text"></p>
         <pre id="brief-output"></pre>
         <div class="form-nav"><a class="btn btn-gold" id="send-email" href="#">{p.t('form.send')}</a><button class="btn btn-line" type="button" id="copy-brief">{p.t('form.copy')}</button></div>
         <p class="small status" id="copy-status" role="status" aria-live="polite"></p>

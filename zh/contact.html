@@ -18,11 +18,10 @@
 <meta property="og:url" content="https://windchic.com/zh/contact.html">
 <meta property="og:image" content="https://windchic.com/assets/img/segovia-kiosks.webp">
 <link rel="icon" href="../assets/logos/windchic-mark.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"></noscript>
-<link rel="stylesheet" href="../assets/css/site.css?v=6.9">
-<script defer src="../assets/js/site.js?v=6.9"></script>
+<link rel="preload" href="../assets/fonts/DMSans-normal-latin-5.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=7.0">
+<link rel="stylesheet" href="../assets/css/site.css?v=7.0">
+<script defer src="../assets/js/site.js?v=7.0"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://windchic.com/#org", "name": "WINDCHIC", "url": "https://windchic.com/", "logo": "https://windchic.com/assets/logos/windchic-mark.png", "image": "https://windchic.com/assets/img/segovia-kiosks.webp", "description": "WINDCHIC 是为中国及国际客户提供欧洲活动策划与落地执行的公司：海外参展、商务考察团接待、企业活动、活动人员、设计、餐饮、演出、视听及中欧采购寻源，全程中文对接，欧洲本地团队执行。", "slogan": "欧洲活动策划与执行", "email": "info@windchic.com", "telephone": "+33782654082", "areaServed": [{"@type": "Country", "name": "France"}, {"@type": "Country", "name": "Spain"}, {"@type": "Country", "name": "Italy"}, {"@type": "Country", "name": "United Kingdom"}, {"@type": "Place", "name": "Europe"}], "knowsLanguage": ["zh", "fr", "en", "es", "de"], "knowsAbout": ["展会与活动", "专业设备", "商务礼宾", "中欧采购寻源", "活动人员", "活动设计与视觉", "餐饮服务，无论身在何处", "婚礼早午餐与庆典", "团建与团体活动", "活动娱乐", "艺术制作与演出", "视听：灯光、音响与视频"], "founder": [{"@type": "Person", "name": "Wenjing", "jobTitle": "联合创始人，中文项目负责人"}, {"@type": "Person", "name": "Théo", "jobTitle": "联合创始人，欧洲运营负责人"}], "contactPoint": [{"@type": "ContactPoint", "contactType": "customer service", "email": "info@windchic.com", "telephone": "+33782654082", "availableLanguage": ["Chinese", "French", "English", "Spanish", "German"]}], "identifier": [{"@type": "PropertyValue", "propertyID": "WeChat", "value": "Contact-Windchic"}]}, {"@type": "WebSite", "@id": "https://windchic.com/#site", "url": "https://windchic.com/", "name": "WINDCHIC", "publisher": {"@id": "https://windchic.com/#org"}, "inLanguage": ["en", "fr", "zh-Hans"]}, {"@type": "ContactPage", "@id": "https://windchic.com/zh/contact.html#page", "url": "https://windchic.com/zh/contact.html", "name": "联系我们 · WINDCHIC", "description": "告诉我们您在欧洲的活动计划。WhatsApp、微信、电话或邮件，24 小时内回复。", "inLanguage": "zh-Hans", "isPartOf": {"@id": "https://windchic.com/#site"}, "about": {"@id": "https://windchic.com/#org"}}]}</script>
 </head><body class="page-contact lang-zh">
 <a class="skip" href="#main">跳至正文</a>
@@ -111,16 +110,18 @@
           <label for="f-msg">微信 / WhatsApp（可选）</label>
           <input id="f-msg" name="messenger" placeholder="账号或电话号码">
           <div class="form-nav"><button class="btn btn-line" type="button" data-back>← 返回</button><button class="btn btn-gold" type="submit">生成留言内容 <span aria-hidden="true">→</span></button></div>
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+          <p class="small form-privacy">您的信息仅用于回复本次咨询。</p>
         </fieldset>
       </form>
       <div class="form-result" id="form-result" hidden tabindex="-1">
-        <h3>您的咨询已生成。</h3>
-        <p>一键通过邮件发送，或复制到微信 / WhatsApp。</p>
+        <h3 id="result-title">正在发送……</h3>
+        <p id="result-text"></p>
         <pre id="brief-output"></pre>
         <div class="form-nav"><a class="btn btn-gold" id="send-email" href="#">通过邮件发送</a><button class="btn btn-line" type="button" id="copy-brief">复制内容</button></div>
         <p class="small status" id="copy-status" role="status" aria-live="polite"></p>
       </div>
-      <script type="application/json" id="form-i18n">{"form.copied": "已复制。", "form.copyfail": "请手动选择并复制。", "form.required": "请填写此项。", "form.subject": "活动咨询 WINDCHIC", "form.notset": "未填写", "form.type": "活动类型", "form.services": "感兴趣的服务", "form.location": "城市或国家", "form.desc": "更多说明", "form.date": "活动日期（可选）", "form.guests": "宾客人数", "form.budget": "预算范围（可选）", "form.name": "您的姓名", "form.company": "公司（可选）", "form.mail": "邮箱", "form.messenger": "微信 / WhatsApp（可选）", "form.step": "步骤"}</script>
+      <script type="application/json" id="form-i18n">{"form.copied": "已复制。", "form.copyfail": "请手动选择并复制。", "form.required": "请填写此项。", "form.subject": "活动咨询 WINDCHIC", "form.notset": "未填写", "form.type": "活动类型", "form.services": "感兴趣的服务", "form.location": "城市或国家", "form.desc": "更多说明", "form.date": "活动日期（可选）", "form.guests": "宾客人数", "form.budget": "预算范围（可选）", "form.name": "您的姓名", "form.company": "公司（可选）", "form.mail": "邮箱", "form.messenger": "微信 / WhatsApp（可选）", "form.step": "步骤", "form.sending": "正在发送……", "form.sent": "谢谢，您的需求已发送。", "form.sent.d": "我们将在 24 小时内用您的语言回复。您也可以直接通过 WhatsApp 或微信联系我们。", "form.failed": "自动发送未成功。请通过邮件发送，或复制到微信 / WhatsApp。", "form.ready": "您的咨询已生成。"}</script>
     </div>
   </div>
 </section></main>

@@ -892,3 +892,29 @@ S.update({
     "mtp.after4": ("Small meeting room with round table and sideboard", "Petite salle de réunion avec table ronde et buffet", "配圆桌与边柜的小会议室"),
     "mtp.after5": ("Private office with desks and meeting table", "Bureau fermé avec postes et table de réunion", "配工位与会议桌的独立办公室"),
 })
+
+
+S.update({
+    "tm.eyebrow": ("What they say", "Ce qu'ils en disent", "合作伙伴评价"),
+    "tm.title": ("Words from the people <em>we work with.</em>", "La parole à ceux <em>qui travaillent avec nous.</em>", "来自合作伙伴的<em>真实评价。</em>"),
+    "tm.camila.q": ("The final result was excellent. It's truly impressive that you managed to work it all out.",
+                    "Le résultat final était excellent. C'est vraiment impressionnant d'avoir su tout résoudre.",
+                    "最后做的非常好。你能想明白真的很厉害。"),
+    "tm.camila.who": ("Camila Liu (刘彤) · Founder, Wingstar Group", "Camila Liu (刘彤) · Fondatrice, Wingstar Group", "刘彤 Camila Liu · Wingstar Group 创始人"),
+    "tm.camila.ctx": ("DJI Enterprise interactive kiosks · Segovia, Spain", "Bornes interactives DJI Enterprise · Ségovie, Espagne", "DJI Enterprise 互动触摸屏 · 西班牙塞哥维亚"),
+    "tm.juliane.q": ("Thank you for your trust during these two events. We really enjoyed working with you.",
+                     "Merci pour votre confiance pendant ces deux événements. Nous avons vraiment aimé travailler avec vous.",
+                     "感谢你们在这两场活动中的信任，我们非常享受与你们的合作。"),
+    "tm.juliane.who": ("Juliane · Partner dance company", "Juliane · Compagnie de danse partenaire", "Juliane · 合作舞团"),
+    "tm.juliane.ctx": ("Flash mob · Piscine Global, Lyon", "Flash mob · Piscine Global, Lyon", "快闪表演 · 里昂 Piscine Global"),
+    "tm.original": ("Original message in Chinese", "Message original en chinois", "原文"),
+    "form.sending": ("Sending your request…", "Envoi de votre demande…", "正在发送……"),
+    "form.sent": ("Thank you, your request has been sent.", "Merci, votre demande est envoyée.", "谢谢，您的需求已发送。"),
+    "form.sent.d": ("We will reply within 24 hours, in your language. You can also write to us directly on WhatsApp or WeChat.",
+                    "Nous vous répondons sous 24 heures, dans votre langue. Vous pouvez aussi nous écrire directement sur WhatsApp ou WeChat.",
+                    "我们将在 24 小时内用您的语言回复。您也可以直接通过 WhatsApp 或微信联系我们。"),
+    "form.failed": ("The automatic sending did not work. Please send your request by email or copy it into WeChat or WhatsApp.",
+                    "L'envoi automatique n'a pas fonctionné. Envoyez votre demande par email ou copiez-la dans WeChat ou WhatsApp.",
+                    "自动发送未成功。请通过邮件发送，或复制到微信 / WhatsApp。"),
+    "form.privacy": ("Your details are only used to answer your request.", "Vos informations servent uniquement à répondre à votre demande.", "您的信息仅用于回复本次咨询。"),
+})
